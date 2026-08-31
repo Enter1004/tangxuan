@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>唐轩 · 个人网站</title>
+    <style>
+        :root {
+            --bg: #f7f5f0;
+            --bg-secondary: #edf0e8;
+            --text: #1e2d1e;
+            --text-secondary: #4a5a4a;
+            --accent: #4a7c59;
+            --accent-light: #6b9a7a;
+            --accent-dark: #2d5016;
+            --card-bg: #ffffff;
+            --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            --cloud-color: rgba(255, 255, 255, 0.85);
+            --cloud-shadow: rgba(0, 0, 0, 0.03);
+            --border: #dde5d8;
+            --overlay: rgba(0, 0, 0, 0.6);
+            --nav-bg: rgba(247, 245, 240, 0.88);
+            --hero-overlay: rgba(247, 245, 240, 0.72);
+            --transition: 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --radius: 18px;
+            --radius-sm: 10px;
+            --font-serif: 'Georgia', 'Times New Roman', '宋体', serif;
+            --font-sans: 'Inter', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg: #111811;
+            --bg-secondary: #1a221a;
+            --text: #e8efe8;
+            --text-secondary: #b0bdb0;
+            --accent: #7aab8a;
+            --accent-light: #9ac0a8;
+            --accent-dark: #b5d6c0;
+            --card-bg: #1c241c;
+            --card-shadow: 0 4px 28px rgba(0, 0, 0, 0.4);
+            --cloud-color: rgba(40, 55, 45, 0.75);
+            --cloud-shadow: rgba(0, 0, 0, 0.15);
+            --border: #2a352a;
+            --overlay: rgba(0, 0, 0, 0.75);
+            --nav-bg: rgba(17, 24, 17, 0.9);
+            --hero-overlay: rgba(17, 24, 17, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 70px;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            transition: background var(--transition), color var(--transition);
+            overflow-x: hidden;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-dark);
+        }
+
+        /* ===== 顶部隐藏悬浮栏 ===== */
+        .hidden-top-bar {
+            position: fixed;
+            top: -1px;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            background: var(--nav-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            height: 0;
+            opacity: 0;
+            transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+        .hidden-top-bar.active {
+            height: 58px;
+            opacity: 1;
+        }
+        .hidden-top-bar .bar-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 58px;
+            padding: 0 24px;
+            gap: 12px;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 0.95rem;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+            user-select: none;
+        }
+        .hidden-top-bar .bar-content .leaf-icon {
+            font-size: 1.4rem;
+            animation: leafSway 3s ease-in-out infinite;
+            display: inline-block;
+        }
+        @keyframes leafSway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(8deg); }
+        }
+
+        .top-trigger {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 4px 18px;
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            border-radius: 0 0 16px 16px;
+            transition: all 0.4s ease;
+            font-family: var(--font-sans);
+            text-transform: uppercase;
+            opacity: 0.65;
+        }
+        .top-trigger:hover {
+            opacity: 1;
+            padding: 7px 22px;
+            background: var(--accent-dark);
+        }
+
+        /* ===== 右侧圆点导航 ===== */
+        .sidebar-nav {
+            position: fixed;
+            top: 50%;
+            right: 18px;
+            transform: translateY(-50%);
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 14px 10px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s ease;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            transition: all 0.35s ease;
+            position: relative;
+            background: transparent;
+            border: 1.5px solid transparent;
+        }
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            transform: scale(1.1);
+            box-shadow: 0 4px 16px rgba(74, 124, 89, 0.35);
+        }
+        .sidebar-nav a .tooltip {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%) translateX(8px);
+            background: var(--card-bg);
+            color: var(--text);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+        }
+        .sidebar-nav a:hover .tooltip {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* ===== Hero ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            text-align: center;
+            padding: 80px 24px 60px;
+            background: var(--hero-overlay);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .hero .motto {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 5vw, 3.8rem);
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--text);
+            line-height: 1.3;
+            margin-bottom: 24px;
+            text-shadow: 0 2px 20px rgba(74, 124, 89, 0.15);
+            animation: fadeInUp 1.2s ease forwards;
+        }
+        .hero .motto .highlight {
+            color: var(--accent);
+            position: relative;
+        }
+        .hero .motto .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+            opacity: 0.5;
+            animation: underlineGrow 1.5s ease 0.8s forwards;
+            transform-origin: left;
+            transform: scaleX(0);
+        }
+        @keyframes underlineGrow { to { transform: scaleX(1); } }
+        .hero .sub-motto {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            animation: fadeInUp 1.2s ease 0.3s forwards;
+            opacity: 0;
+        }
+        .hero .name-display {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            letter-spacing: 8px;
+            color: var(--accent);
+            margin-bottom: 16px;
+            animation: fadeInUp 1.2s ease 0.5s forwards;
+            opacity: 0;
+        }
+        .hero .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.8rem;
+            color: var(--accent);
+            animation: bounce 2s ease infinite;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(12px); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== 通用 Section ===== */
+        .section {
+            padding: 90px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+        .section-header h2 {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            letter-spacing: 3px;
+            color: var(--text);
+            position: relative;
+            display: inline-block;
+        }
+        .section-header h2::before {
+            content: '☁';
+            position: absolute;
+            left: -50px;
+            top: -15px;
+            font-size: 1.8rem;
+            opacity: 0.5;
+            animation: floatCloud 4s ease-in-out infinite;
+        }
+        @keyframes floatCloud {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+        .section-header .section-sub {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 16px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 个人信息卡片 ===== */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .profile-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 36px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent-light);
+        }
+        .profile-card .card-icon {
+            font-size: 2rem;
+            margin-bottom: 14px;
+            display: block;
+        }
+        .profile-card h3 {
+            font-size: 1.1rem;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-family: var(--font-serif);
+        }
+        .profile-card p, .profile-card li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        .profile-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .profile-card ul li {
+            padding: 3px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 邮箱复制 */
+        .email-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-secondary);
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            margin-top: 8px;
+            border: 1px dashed var(--border);
+            transition: all 0.3s ease;
+        }
+        .email-display:hover {
+            border-color: var(--accent);
+        }
+        .email-display .masked-email {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            flex: 1;
+        }
+        .email-display .copy-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .email-display .copy-btn:hover {
+            background: var(--accent-dark);
+            transform: scale(1.03);
+        }
+        .email-display .copy-btn.copied {
+            background: #2d5016;
+        }
+
+        /* ===== 证书和摄影通用滚动样式 ===== */
+        .scroll-gallery {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 10px 0 20px 0;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg-secondary);
+        }
+        .scroll-gallery::-webkit-scrollbar {
+            height: 6px;
+        }
+        .scroll-gallery::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+        }
+        .scroll-gallery::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        /* ===== 证书卡片 ===== */
+        .cert-item {
+            flex: 0 0 280px;            /* 与摄影卡片宽度一致 */
+            aspect-ratio: 3/4;           /* 保持证书原有比例 */
+            scroll-snap-align: start;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            transition: all 0.4s ease;
+        }
+        .cert-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+        }
+        .cert-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .cert-item:hover img {
+            transform: scale(1.04);
+        }
+        .cert-item .cert-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 12px 10px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.65));
+            color: #fff;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .cert-item:hover .cert-overlay {
+            opacity: 1;
+        }
+        .cert-item .cert-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.65rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 摄影卡片 ===== */
+        .photo-item {
+            flex: 0 0 280px;
+            aspect-ratio: 4/3;
+            scroll-snap-align: start;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        .photo-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .photo-item:hover {
+            border-color: var(--accent);
+            box-shadow: 0 12px 36px rgba(0,0,0,0.15);
+            transform: translateY(-6px) scale(1.01);
+            z-index: 5;
+        }
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        .photo-item:hover img {
+            transform: scale(1.06);
+        }
+        .photo-item .photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(74,124,89,0.4), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .photo-item:hover .photo-overlay {
+            opacity: 1;
+        }
+        .photo-item .photo-overlay span {
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 0 2px 16px rgba(0,0,0,0.4);
+            transform: scale(0);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.375);
+        }
+        .photo-item:hover .photo-overlay span {
+            transform: scale(1);
+        }
+
+        /* 照片展开清晰样式 */
+        .photo-item.expanded {
+            position: fixed;
+            z-index: 1500;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90vw;
+            height: 90vh;
+            aspect-ratio: auto;
+            border-radius: 20px;
+            box-shadow: 0 24px 72px rgba(0,0,0,0.45);
+            border-color: var(--accent);
+            cursor: zoom-out;
+        }
+        .photo-item.expanded img {
+            object-fit: contain;
+            width: 100%;
+            height: 100%;
+        }
+        .photo-item.expanded .photo-overlay {
+            display: none;
+        }
+
+        .photo-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1400;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .photo-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ===== 证书 Lightbox（原有） ===== */
+        .cert-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0,0,0,0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            cursor: grab;
+        }
+        .cert-lightbox.active {
+            display: flex;
+            opacity: 1;
+        }
+        .cert-lightbox.dragging {
+            cursor: grabbing;
+        }
+        .cert-lightbox .lightbox-img-container {
+            position: relative;
+            max-width: 85vw;
+            max-height: 85vh;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            transition: transform 0.1s ease-out;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .cert-lightbox .lightbox-img-container img {
+            max-width: 100%;
+            max-height: 85vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 8px;
+            pointer-events: none;
+            -webkit-user-drag: none;
+        }
+        .cert-lightbox .lightbox-close {
+            position: fixed;
+            top: 22px;
+            right: 28px;
+            font-size: 2.2rem;
+            color: #fff;
+            background: rgba(255,255,255,0.12);
+            border: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 2002;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            font-family: var(--font-sans);
+        }
+        .cert-lightbox .lightbox-close:hover {
+            background: rgba(255,255,255,0.25);
+            transform: rotate(90deg);
+        }
+        .cert-lightbox .lightbox-controls {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 14px;
+            z-index: 2002;
+        }
+        .cert-lightbox .lightbox-controls button {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 10px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            font-family: var(--font-sans);
+        }
+        .cert-lightbox .lightbox-controls button:hover {
+            background: rgba(255,255,255,0.28);
+            transform: scale(1.05);
+        }
+        .cert-lightbox .lightbox-hint {
+            position: fixed;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            z-index: 2002;
+            pointer-events: none;
+            text-align: center;
+        }
+        .cert-lightbox .zoom-indicator {
+            position: fixed;
+            top: 28px;
+            right: 90px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+            z-index: 2002;
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+        .cert-lightbox .lightbox-img-container.double-clicked {
+            animation: zoomToCenter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes zoomToCenter {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        /* ===== 动态云层背景 ===== */
+        .cloud-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .cloud-layer .cloud {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--cloud-color);
+            box-shadow: 0 8px 32px var(--cloud-shadow);
+            opacity: 0.7;
+            transition: background 0.8s ease, box-shadow 0.8s ease;
+            animation: cloudDrift linear infinite;
+        }
+        .cloud-layer .cloud::before,
+        .cloud-layer .cloud::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: inherit;
+        }
+        .cloud-layer .cloud.cloud-1 {
+            width: 220px; height: 70px; top: 12%; left: -100px;
+            animation-duration: 55s; animation-delay: 0s; opacity: 0.5;
+        }
+        .cloud-layer .cloud.cloud-1::before { width: 75px; height: 75px; top: -38px; left: 28px; }
+        .cloud-layer .cloud.cloud-1::after { width: 55px; height: 55px; top: -28px; left: 70px; }
+        .cloud-layer .cloud.cloud-2 {
+            width: 280px; height: 85px; top: 32%; left: -150px;
+            animation-duration: 70s; animation-delay: -20s; opacity: 0.6;
+        }
+        .cloud-layer .cloud.cloud-2::before { width: 95px; height: 95px; top: -45px; left: 36px; }
+        .cloud-layer .cloud.cloud-2::after { width: 70px; height: 70px; top: -35px; left: 95px; }
+        .cloud-layer .cloud.cloud-3 {
+            width: 180px; height: 55px; top: 8%; left: -80px;
+            animation-duration: 48s; animation-delay: -35s; opacity: 0.45;
+        }
+        .cloud-layer .cloud.cloud-3::before { width: 60px; height: 60px; top: -30px; left: 22px; }
+        .cloud-layer .cloud.cloud-3::after { width: 45px; height: 45px; top: -22px; left: 58px; }
+        .cloud-layer .cloud.cloud-4 {
+            width: 300px; height: 90px; top: 55%; left: -180px;
+            animation-duration: 82s; animation-delay: -50s; opacity: 0.5;
+        }
+        .cloud-layer .cloud.cloud-4::before { width: 100px; height: 100px; top: -48px; left: 40px; }
+        .cloud-layer .cloud.cloud-4::after { width: 75px; height: 75px; top: -38px; left: 105px; }
+        .cloud-layer .cloud.cloud-5 {
+            width: 240px; height: 75px; top: 72%; left: -120px;
+            animation-duration: 65s; animation-delay: -15s; opacity: 0.55;
+        }
+        .cloud-layer .cloud.cloud-5::before { width: 80px; height: 80px; top: -40px; left: 30px; }
+        .cloud-layer .cloud.cloud-5::after { width: 60px; height: 60px; top: -30px; left: 75px; }
+        .cloud-layer .cloud.cloud-6 {
+            width: 200px; height: 60px; top: 45%; left: -100px;
+            animation-duration: 52s; animation-delay: -42s; opacity: 0.4;
+        }
+        .cloud-layer .cloud.cloud-6::before { width: 70px; height: 70px; top: -35px; left: 25px; }
+        .cloud-layer .cloud.cloud-6::after { width: 50px; height: 50px; top: -25px; left: 65px; }
+        @keyframes cloudDrift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 400px)); }
+        }
+
+        /* 目录下方云层强调（保留） */
+        .nav-cloud-emphasis {
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            right: 0;
+            height: 120px;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .nav-cloud-emphasis .em-cloud {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--cloud-color);
+            box-shadow: 0 4px 24px var(--cloud-shadow);
+            opacity: 0.6;
+            animation: cloudDrift linear infinite;
+        }
+        .nav-cloud-emphasis .em-cloud.ec1 {
+            width: 160px; height: 50px; top: 20px; left: -60px;
+            animation-duration: 40s; opacity: 0.5;
+        }
+        .nav-cloud-emphasis .em-cloud.ec2 {
+            width: 200px; height: 65px; top: 40px; left: -100px;
+            animation-duration: 50s; animation-delay: -12s; opacity: 0.55;
+        }
+        .nav-cloud-emphasis .em-cloud.ec3 {
+            width: 140px; height: 45px; top: 10px; left: -40px;
+            animation-duration: 35s; animation-delay: -25s; opacity: 0.45;
+        }
+
+        /* ===== 点击空白云朵特效 ===== */
+        .click-cloud-effect {
+            position: fixed;
+            z-index: 3000;
+            pointer-events: none;
+            font-size: 3rem;
+            animation: cloudPop 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            filter: drop-shadow(0 4px 16px rgba(74,124,89,0.5));
+            user-select: none;
+        }
+        @keyframes cloudPop {
+            0% { opacity: 1; transform: translate(-50%,-50%) scale(0.3); }
+            30% { transform: translate(-50%,-60%) scale(1.15); opacity: 1; }
+            70% { transform: translate(-50%,-80%) scale(1); opacity: 0.8; }
+            100% { transform: translate(-50%,-120%) scale(1.2); opacity: 0; }
+        }
+
+        /* ===== 主题切换按钮 ===== */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1100;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s ease;
+            color: var(--text);
+        }
+        .theme-toggle:hover {
+            transform: rotate(20deg) scale(1.08);
+            border-color: var(--accent);
+            box-shadow: 0 6px 24px rgba(74,124,89,0.3);
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .section { padding: 60px 16px; }
+            .sidebar-nav { right: 8px; padding: 10px 6px; gap: 6px; }
+            .sidebar-nav a { width: 30px; height: 30px; font-size: 0.9rem; }
+            .sidebar-nav a .tooltip { display: none; }
+            .scroll-gallery { gap: 12px; padding: 8px 0 16px 0; }
+            .cert-item, .photo-item { flex: 0 0 200px; }
+            .photo-item.expanded {
+                width: 90vw;
+                height: 60vh;
+            }
+            .theme-toggle { top: 12px; right: 12px; width: 40px; height: 40px; font-size: 1.2rem; }
+            .cert-lightbox .lightbox-img-container {
+                max-width: 92vw;
+                max-height: 75vh;
+            }
+            .cert-lightbox .lightbox-img-container img {
+                max-height: 75vh;
+            }
+            .hero .name-display { letter-spacing: 3px; }
+        }
+        @media (max-width: 480px) {
+            .cert-item, .photo-item { flex: 0 0 150px; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .section-header h2::before { left: -25px; font-size: 1.2rem; top: -8px; }
+        }
+
+        /* ===== 工具类 ===== */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .fade-in-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .text-accent { color: var(--accent); }
+        .mt-20 { margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 主题切换按钮 ===== -->
+    <button class="theme-toggle" id="themeToggle" title="切换主题" aria-label="切换主题">🌙</button>
+
+    <!-- ===== 顶部隐藏悬浮栏 ===== -->
+    <button class="top-trigger" id="topTrigger" title="展开/收起">🌿 展开</button>
+    <div class="hidden-top-bar" id="hiddenTopBar">
+        <div class="bar-content">
+            <span class="leaf-icon">🌿</span>
+            <span>绿色是自然写给世界的诗，是清风漫过枝叶，是生命无声的回响</span>
+            <span class="leaf-icon">🌿</span>
+        </div>
+    </div>
+
+    <!-- ===== 右侧圆点导航 ===== -->
+    <nav class="sidebar-nav" id="sidebarNav">
+        <a href="#hero" class="active" data-tooltip="首页"><span>🏠</span><span class="tooltip">首页</span></a>
+        <a href="#profile" data-tooltip="个人信息"><span>👤</span><span class="tooltip">个人信息</span></a>
+        <a href="#certificates" data-tooltip="证书"><span>📜</span><span class="tooltip">证书</span></a>
+        <a href="#photos" data-tooltip="摄影"><span>📷</span><span class="tooltip">摄影</span></a>
+        <a href="#contact" data-tooltip="联系"><span>✉️</span><span class="tooltip">联系</span></a>
+    </nav>
+
+    <!-- ===== 动态云层背景 ===== -->
+    <div class="cloud-layer" id="cloudLayer">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="cloud cloud-4"></div>
+        <div class="cloud cloud-5"></div>
+        <div class="cloud cloud-6"></div>
+    </div>
+
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="hero">
+        <p class="sub-motto">—— 个人主页 ——</p>
+        <h1 class="motto">病树前头<span class="highlight">万木春</span></h1>
+        <p class="sub-motto" style="margin-top:8px;font-style:italic;">沉舟侧畔千帆过，病树前头万木春</p>
+        <div class="name-display">唐轩</div>
+        <p style="color:var(--text-secondary);letter-spacing:2px;font-size:0.95rem;">电子信息工程 · 摄影爱好者 · 自然记录者</p>
+        <div class="scroll-indicator" onclick="document.getElementById('profile').scrollIntoView({behavior:'smooth'})">↓</div>
+    </section>
+
+    <!-- ===== 个人信息 ===== -->
+    <section class="section fade-in-section" id="profile">
+        <div class="section-header">
+            <h2>个人信息</h2>
+            <p class="section-sub">About Me</p>
+        </div>
+        <div class="profile-grid">
+            <div class="profile-card">
+                <span class="card-icon">👤</span>
+                <h3>基本信息</h3>
+                <ul>
+                    <li>姓名：唐轩</li>
+                    <li>专业：电子信息工程</li>
+                    <li>年级：准大一新生</li>
+                </ul>
+            </div>
+            <div class="profile-card">
+                <span class="card-icon">🛠️</span>
+                <h3>技能</h3>
+                <ul>
+                    <li>📊 会手搓PPT</li>
+                    <li>📝 灵活使用Word</li>
+                    <li>📈 Excel数据处理</li>
+                </ul>
+            </div>
+            <div class="profile-card">
+                <span class="card-icon">🎯</span>
+                <h3>兴趣爱好</h3>
+                <ul>
+                    <li>🎵 听音乐</li>
+                    <li>🏓 乒乓球 · 🏸 羽毛球 · 🎱 台球</li>
+                    <li>☁️ 拍摄云朵与风景</li>
+                    <li>🚶 散步</li>
+                    <li>🤖 想学习AI方面的知识</li>
+                </ul>
+            </div>
+            <div class="profile-card">
+                <span class="card-icon">✉️</span>
+                <h3>联系方式</h3>
+                <p style="margin-bottom:6px;">QQ邮箱：</p>
+                <div class="email-display">
+                    <span class="masked-email">241****725@qq.com</span>
+                    <button class="copy-btn" id="copyEmailBtn" title="复制完整邮箱">复制</button>
+                </div>
+                <p style="margin-top:8px;font-size:0.8rem;color:var(--text-secondary);">点击复制获取完整邮箱地址</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== 证书展示（改为水平滚动） ===== -->
+    <section class="section fade-in-section" id="certificates">
+        <div class="section-header">
+            <h2>荣誉证书</h2>
+            <p class="section-sub">Certificates & Achievements</p>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:8px;">💡 左右滑动浏览 · 点击查看大图</p>
+        </div>
+        <div class="scroll-gallery" id="certGallery">
+            <!-- 由JS动态生成 -->
+        </div>
+    </section>
+
+    <!-- ===== 摄影作品 ===== -->
+    <section class="section fade-in-section" id="photos">
+        <div class="section-header">
+            <h2>摄影作品</h2>
+            <p class="section-sub">Photography · 自然与云朵</p>
+            <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:8px;">☁️ 左右滑动浏览 · 点击照片全屏清晰查看</p>
+        </div>
+        <div class="scroll-gallery" id="photoGrid">
+            <!-- 由JS动态生成 -->
+        </div>
+    </section>
+
+    <!-- ===== 联系底部 ===== -->
+    <section class="section fade-in-section" id="contact" style="text-align:center;padding-bottom:40px;">
+        <div class="section-header">
+            <h2>联系我</h2>
+            <p class="section-sub">Get in Touch</p>
+        </div>
+        <p style="font-size:1.1rem;color:var(--text-secondary);">
+            📮 邮箱：<span style="font-family:monospace;">241****725@qq.com</span>
+            <button class="copy-btn" id="copyEmailBtn2" style="background:var(--accent);color:#fff;border:none;padding:5px 14px;border-radius:6px;cursor:pointer;font-size:0.8rem;margin-left:10px;">复制</button>
+        </p>
+        <p style="margin-top:30px;font-family:var(--font-serif);font-style:italic;color:var(--accent);font-size:1.1rem;">
+            🌿 绿色是自然写给世界的诗，是清风漫过枝叶，是生命无声的回响 🌿
+        </p>
+        <p style="margin-top:16px;color:var(--text-secondary);font-size:0.85rem;">© 2026 唐轩 · 个人网站</p>
+    </section>
+
+    <!-- ===== 证书 Lightbox ===== -->
+    <div class="cert-lightbox" id="certLightbox">
+        <button class="lightbox-close" id="lightboxClose">✕</button>
+        <div class="lightbox-hint">🖱️ 拖动移动 · 滚轮缩放 · 双击居中放大</div>
+        <div class="zoom-indicator" id="zoomIndicator">100%</div>
+        <div class="lightbox-img-container" id="lightboxImgContainer">
+            <img src="" alt="证书" id="lightboxImg">
+        </div>
+        <div class="lightbox-controls">
+            <button id="zoomOutBtn">−</button>
+            <button id="zoomResetBtn">重置</button>
+            <button id="zoomInBtn">＋</button>
+            <button id="prevBtn">‹</button>
+            <button id="nextBtn">›</button>
+        </div>
+    </div>
+
+    <!-- ===== 照片展开背景 ===== -->
+    <div class="photo-backdrop" id="photoBackdrop"></div>
+
+    <script>
+        (function() {
+            // ============================================================
+            //  📜 证书图片 – 按用户提供的11个链接
+            // ============================================================
+            const certImages = [
+                'https://i.ibb.co/Zp1VdTyc/20260707.jpg',
+                'https://i.ibb.co/LXqHCfCm/20260707.jpg',
+                'https://i.ibb.co/zp1c61G/Ai-1.png',
+                'https://i.ibb.co/GQrXxc71/Ai.png',
+                'https://i.ibb.co/84rnXHfm/Ai-2.png',
+                'https://i.ibb.co/DHFJ29zQ/Ai-3.png',
+                'https://i.ibb.co/fGQv4Y1r/img-28dece8c3c6e0eb223c2b3098aa696d0.png',
+                'https://i.ibb.co/fGQv4Y1r/img-28dece8c3c6e0eb223c2b3098aa696d0.png',
+                'https://i.ibb.co/20PtsFsc/img-41ca3dd98613c3f0037209cdc9721471.png',
+                'https://i.ibb.co/35VR50zH/img-365fcba27b4a4b63f7c5e4209385df49.png',
+                'https://i.ibb.co/sdj7krrV/img-f710ca6927a40c9614779b181085188b.png'
+            ];
+
+            // ============================================================
+            //  📷 摄影作品 – 用户提供的10个新链接
+            // ============================================================
+            const photoImages = [
+                'https://i.ibb.co/tMKsqRgg/20260831103350-22-2.jpg',
+                'https://i.ibb.co/yDyJM1h/20260831103353-23-2.jpg',
+                'https://i.ibb.co/S4fJTCBT/20260831103404-25-2.jpg',
+                'https://i.ibb.co/bVtwpdy/20260831103406-26-2.jpg',
+                'https://i.ibb.co/zTHnpmDj/20260831103408-27-2.jpg',
+                'https://i.ibb.co/hF771pc3/20260831103411-28-2.jpg',
+                'https://i.ibb.co/Q3NwVxr1/20260831103413-29-2.jpg',
+                'https://i.ibb.co/8nrTC2fY/20260831103416-30-2.jpg',
+                'https://i.ibb.co/yFBjykYk/20260831103419-31-2.jpg',
+                'https://i.ibb.co/Z6F4SMxj/20260831103424-33-2.jpg',
+                'https://i.ibb.co/rRwwpq5s/20260831103427-34-2.jpg'
+            ];
+
+            // ==================== 邮箱 ====================
+            const REAL_EMAIL = '2411923725@qq.com';
+
+            // ==================== DOM引用 ====================
+            const themeToggle = document.getElementById('themeToggle');
+            const topTrigger = document.getElementById('topTrigger');
+            const hiddenTopBar = document.getElementById('hiddenTopBar');
+            const certGallery = document.getElementById('certGallery');
+            const photoGrid = document.getElementById('photoGrid');
+            const certLightbox = document.getElementById('certLightbox');
+            const lightboxImg = document.getElementById('lightboxImg');
+            const lightboxImgContainer = document.getElementById('lightboxImgContainer');
+            const lightboxClose = document.getElementById('lightboxClose');
+            const zoomInBtn = document.getElementById('zoomInBtn');
+            const zoomOutBtn = document.getElementById('zoomOutBtn');
+            const zoomResetBtn = document.getElementById('zoomResetBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const zoomIndicator = document.getElementById('zoomIndicator');
+            const photoBackdrop = document.getElementById('photoBackdrop');
+            const copyEmailBtn = document.getElementById('copyEmailBtn');
+            const copyEmailBtn2 = document.getElementById('copyEmailBtn2');
+            const sidebarNav = document.getElementById('sidebarNav');
+            const cloudLayer = document.getElementById('cloudLayer');
+
+            // ==================== 状态 ====================
+            let currentTheme = 'light';
+            let certIndex = 0;
+            let certZoom = 1;
+            let certTranslateX = 0, certTranslateY = 0;
+            let isDragging = false;
+            let dragStartX = 0, dragStartY = 0;
+            let dragStartTranslateX = 0, dragStartTranslateY = 0;
+            let expandedPhoto = null;
+            let scrollWheelEnabled = true;
+
+            // ==================== 主题切换 ====================
+            function setTheme(theme) {
+                currentTheme = theme;
+                document.documentElement.setAttribute('data-theme', theme);
+                themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+                localStorage.setItem('theme', theme);
+            }
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+            themeToggle.addEventListener('click', () => {
+                setTheme(currentTheme === 'light' ? 'dark' : 'light');
+            });
+
+            // ==================== 顶部隐藏栏 ====================
+            topTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                hiddenTopBar.classList.toggle('active');
+                topTrigger.textContent = hiddenTopBar.classList.contains('active') ? '🌿 收起' : '🌿 展开';
+            });
+            hiddenTopBar.addEventListener('click', () => {
+                hiddenTopBar.classList.remove('active');
+                topTrigger.textContent = '🌿 展开';
+            });
+
+            // ==================== 邮箱复制 ====================
+            async function copyEmail(btn) {
+                try {
+                    await navigator.clipboard.writeText(REAL_EMAIL);
+                    btn.textContent = '✅ 已复制';
+                    btn.classList.add('copied');
+                    setTimeout(() => {
+                        btn.textContent = '复制';
+                        btn.classList.remove('copied');
+                    }, 2000);
+                } catch (_) {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = REAL_EMAIL;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    btn.textContent = '✅ 已复制';
+                    setTimeout(() => { btn.textContent = '复制'; }, 2000);
+                }
+            }
+            copyEmailBtn.addEventListener('click', () => copyEmail(copyEmailBtn));
+            copyEmailBtn2.addEventListener('click', () => copyEmail(copyEmailBtn2));
+
+            // ==================== 证书画廊渲染 ====================
+            certImages.forEach((url, i) => {
+                const div = document.createElement('div');
+                div.className = 'cert-item';
+                div.setAttribute('data-index', i);
+                div.innerHTML = `
+                    <span class="cert-tag">#${i + 1}</span>
+                    <img src="${url}" alt="证书 ${i+1}" loading="lazy"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22560%22%3E%3Crect fill=%22%23e8ece8%22 width=%22400%22 height=%22560%22/%3E%3Ctext x=%22200%22 y=%22280%22 font-size=%2220%22 fill=%22%23999%22 text-anchor=%22middle%22%3E证书 ${i+1}%3C/text%3E%3C/svg%3E'">
+                    <div class="cert-overlay">证书 ${i + 1} · 点击查看大图</div>
+                `;
+                div.addEventListener('click', () => openCertLightbox(i));
+                div.addEventListener('dblclick', (e) => {
+                    e.stopPropagation();
+                    openCertLightbox(i);
+                    setTimeout(() => triggerDoubleClickZoom(), 150);
+                });
+                certGallery.appendChild(div);
+            });
+
+            // ==================== 照片画廊渲染 ====================
+            photoImages.forEach((url, i) => {
+                const div = document.createElement('div');
+                div.className = 'photo-item';
+                div.setAttribute('data-index', i);
+                div.innerHTML = `
+                    <img src="${url}" alt="摄影作品 ${i+1}" loading="lazy"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22%3E%3Crect fill=%22%23dfe8df%22 width=%22400%22 height=%22300%22/%3E%3Ctext x=%22200%22 y=%22160%22 font-size=%2218%22 fill=%22%23999%22 text-anchor=%22middle%22%3E摄影 ${i+1}%3C/text%3E%3C/svg%3E'">
+                    <div class="photo-overlay"><span>☁️</span></div>
+                `;
+                div.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    togglePhotoExpand(div);
+                });
+                photoGrid.appendChild(div);
+            });
+
+            // ==================== 照片展开 ====================
+            function togglePhotoExpand(item) {
+                if (expandedPhoto === item) {
+                    collapsePhoto();
+                    return;
+                }
+                if (expandedPhoto) {
+                    collapsePhoto();
+                }
+                expandedPhoto = item;
+                item.classList.add('expanded');
+                photoBackdrop.classList.add('active');
+            }
+
+            function collapsePhoto() {
+                if (expandedPhoto) {
+                    expandedPhoto.classList.remove('expanded');
+                    expandedPhoto = null;
+                    photoBackdrop.classList.remove('active');
+                }
+            }
+
+            photoBackdrop.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (expandedPhoto) {
+                    collapsePhoto();
+                    spawnCloudEffect(e.clientX, e.clientY);
+                } else {
+                    spawnCloudEffect(e.clientX, e.clientY);
+                }
+            });
+
+            // ==================== 云朵特效 ====================
+            function spawnCloudEffect(x, y) {
+                const cloud = document.createElement('div');
+                cloud.className = 'click-cloud-effect';
+                cloud.textContent = '☁️';
+                cloud.style.left = x + 'px';
+                cloud.style.top = y + 'px';
+                document.body.appendChild(cloud);
+                setTimeout(() => { cloud.remove(); }, 1300);
+            }
+
+            document.addEventListener('click', (e) => {
+                const target = e.target;
+                const isInteractive = target.closest(
+                    'button, a, .cert-item, .photo-item, .sidebar-nav, .theme-toggle, .hidden-top-bar, .top-trigger, .email-display, .cert-lightbox'
+                );
+                if (!isInteractive && !expandedPhoto) {
+                    spawnCloudEffect(e.clientX, e.clientY);
+                }
+            });
+
+            // ==================== 证书Lightbox ====================
+            function openCertLightbox(index) {
+                certIndex = index;
+                certZoom = 1;
+                certTranslateX = 0;
+                certTranslateY = 0;
+                updateLightboxImage();
+                certLightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+                updateZoomIndicator();
+            }
+
+            function closeCertLightbox() {
+                certLightbox.classList.remove('active');
+                document.body.style.overflow = '';
+                scrollWheelEnabled = true;
+            }
+
+            function updateLightboxImage() {
+                lightboxImg.src = certImages[certIndex];
+                lightboxImg.alt = `证书 ${certIndex + 1}`;
+                lightboxImg.onerror = function() {
+                    this.src = `data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="1100"%3E%3Crect fill="%23e8ece8" width="800" height="1100"/%3E%3Ctext x="400" y="550" font-size="36" fill="%23999" text-anchor="middle"%3E证书 ${certIndex + 1}%3C/text%3E%3C/svg%3E`;
+                };
+                applyLightboxTransform();
+            }
+
+            function applyLightboxTransform() {
+                lightboxImgContainer.style.transform = `translate(${certTranslateX}px, ${certTranslateY}px) scale(${certZoom})`;
+                updateZoomIndicator();
+            }
+
+            function updateZoomIndicator() {
+                zoomIndicator.textContent = Math.round(certZoom * 100) + '%';
+            }
+
+            lightboxClose.addEventListener('click', closeCertLightbox);
+            certLightbox.addEventListener('click', (e) => {
+                if (e.target === certLightbox) closeCertLightbox();
+            });
+
+            zoomInBtn.addEventListener('click', () => {
+                certZoom = Math.min(certZoom + 0.2, 4);
+                applyLightboxTransform();
+            });
+            zoomOutBtn.addEventListener('click', () => {
+                certZoom = Math.max(certZoom - 0.2, 0.2);
+                applyLightboxTransform();
+            });
+            zoomResetBtn.addEventListener('click', () => {
+                certZoom = 1;
+                certTranslateX = 0;
+                certTranslateY = 0;
+                applyLightboxTransform();
+            });
+            prevBtn.addEventListener('click', () => {
+                certIndex = (certIndex - 1 + certImages.length) % certImages.length;
+                certZoom = 1;
+                certTranslateX = 0;
+                certTranslateY = 0;
+                updateLightboxImage();
+            });
+            nextBtn.addEventListener('click', () => {
+                certIndex = (certIndex + 1) % certImages.length;
+                certZoom = 1;
+                certTranslateX = 0;
+                certTranslateY = 0;
+                updateLightboxImage();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (!certLightbox.classList.contains('active')) return;
+                if (e.key === 'Escape') closeCertLightbox();
+                if (e.key === 'ArrowLeft') {
+                    certIndex = (certIndex - 1 + certImages.length) % certImages.length;
+                    certZoom = 1; certTranslateX = 0; certTranslateY = 0;
+                    updateLightboxImage();
+                }
+                if (e.key === 'ArrowRight') {
+                    certIndex = (certIndex + 1) % certImages.length;
+                    certZoom = 1; certTranslateX = 0; certTranslateY = 0;
+                    updateLightboxImage();
+                }
+            });
+
+            // 拖动
+            lightboxImgContainer.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                isDragging = true;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                dragStartTranslateX = certTranslateX;
+                dragStartTranslateY = certTranslateY;
+                certLightbox.classList.add('dragging');
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (!isDragging || !certLightbox.classList.contains('active')) return;
+                certTranslateX = dragStartTranslateX + (e.clientX - dragStartX);
+                certTranslateY = dragStartTranslateY + (e.clientY - dragStartY);
+                applyLightboxTransform();
+            });
+            document.addEventListener('mouseup', () => {
+                if (isDragging) {
+                    isDragging = false;
+                    certLightbox.classList.remove('dragging');
+                }
+            });
+
+            // 滚轮缩放
+            certLightbox.addEventListener('wheel', (e) => {
+                if (!scrollWheelEnabled) return;
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? -0.12 : 0.12;
+                certZoom = Math.max(0.2, Math.min(4, certZoom + delta));
+                applyLightboxTransform();
+            }, { passive: false });
+
+            // 双击居中放大
+            lightboxImgContainer.addEventListener('dblclick', (e) => {
+                e.preventDefault();
+                triggerDoubleClickZoom();
+            });
+
+            function triggerDoubleClickZoom() {
+                if (!certLightbox.classList.contains('active')) return;
+                certZoom = Math.min(certZoom + 0.6, 3.5);
+                certTranslateX = 0;
+                certTranslateY = 0;
+                applyLightboxTransform();
+                lightboxImgContainer.classList.remove('double-clicked');
+                void lightboxImgContainer.offsetWidth;
+                lightboxImgContainer.classList.add('double-clicked');
+                setTimeout(() => {
+                    lightboxImgContainer.classList.remove('double-clicked');
+                }, 700);
+            }
+
+            // 触摸支持
+            let touchStartX = 0, touchStartY = 0;
+            let touchStartTranslateX = 0, touchStartTranslateY = 0;
+            let touchStartDist = 0, touchStartZoom = 1;
+
+            lightboxImgContainer.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                    touchStartTranslateX = certTranslateX;
+                    touchStartTranslateY = certTranslateY;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    touchStartDist = getTouchDistance(e);
+                    touchStartZoom = certZoom;
+                }
+            }, { passive: true });
+
+            lightboxImgContainer.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging) {
+                    certTranslateX = touchStartTranslateX + (e.touches[0].clientX - touchStartX);
+                    certTranslateY = touchStartTranslateY + (e.touches[0].clientY - touchStartY);
+                    applyLightboxTransform();
+                } else if (e.touches.length === 2) {
+                    const dist = getTouchDistance(e);
+                    const newZoom = Math.max(0.2, Math.min(4, touchStartZoom * (dist / touchStartDist)));
+                    certZoom = newZoom;
+                    applyLightboxTransform();
+                }
+            }, { passive: true });
+
+            lightboxImgContainer.addEventListener('touchend', () => {
+                isDragging = false;
+            }, { passive: true });
+
+            function getTouchDistance(e) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                return Math.sqrt(dx * dx + dy * dy);
+            }
+
+            // ==================== 视差滚动 ====================
+            let ticking = false;
+            function handleParallax() {
+                const scrollY = window.scrollY;
+                const clouds = cloudLayer.querySelectorAll('.cloud');
+                clouds.forEach((cloud, i) => {
+                    const speed = 0.08 + (i % 3) * 0.03;
+                    cloud.style.marginTop = (scrollY * speed) + 'px';
+                });
+                document.querySelectorAll('.em-cloud').forEach((cloud) => {
+                    cloud.style.marginTop = (scrollY * 0.05) + 'px';
+                });
+                ticking = false;
+            }
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    requestAnimationFrame(handleParallax);
+                    ticking = true;
+                }
+            });
+
+            // ==================== 滚动观察器 ====================
+            const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -40px 0px' };
+            const fadeObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, observerOptions);
+            document.querySelectorAll('.fade-in-section').forEach(el => fadeObserver.observe(el));
+
+            const photoObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        photoObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.photo-item').forEach(el => photoObserver.observe(el));
+
+            // ==================== 右侧导航激活 ====================
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = sidebarNav.querySelectorAll('a');
+            const navObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.id;
+                        navLinks.forEach(link => {
+                            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                        });
+                    }
+                });
+            }, { threshold: 0.3, rootMargin: '-20% 0px -20% 0px' });
+            sections.forEach(section => navObserver.observe(section));
+
+            // ==================== 目录下方云层强调 ====================
+            const navCloudEmphasis = document.createElement('div');
+            navCloudEmphasis.className = 'nav-cloud-emphasis';
+            navCloudEmphasis.innerHTML = `
+                <div class="em-cloud ec1"></div>
+                <div class="em-cloud ec2"></div>
+                <div class="em-cloud ec3"></div>
+            `;
+            const certSection = document.getElementById('certificates');
+            certSection.style.position = 'relative';
+            certSection.appendChild(navCloudEmphasis);
+
+            // ==================== ESC 关闭 ====================
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && expandedPhoto) collapsePhoto();
+                if (e.key === 'Escape' && certLightbox.classList.contains('active')) closeCertLightbox();
+            });
+
+            // ==================== 双击切换滚轮缩放（证书） ====================
+            lightboxImgContainer.addEventListener('dblclick', () => {
+                scrollWheelEnabled = false;
+                setTimeout(() => { scrollWheelEnabled = true; }, 800);
+            });
+
+            // ==================== 触摸双击检测 ====================
+            let lastTouchEnd = 0;
+            lightboxImgContainer.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastTouchEnd < 320 && e.changedTouches.length === 1) {
+                    triggerDoubleClickZoom();
+                }
+                lastTouchEnd = now;
+            });
+
+            console.log('🌿 绿色是自然写给世界的诗');
+            console.log('📜 证书样式已改为与摄影完全相同的水平滚动布局');
+            console.log('📷 摄影作品保持原有水平滚动');
+            console.log('©️ 版权年份 2026');
+        })();
+    </script>
+</body>
+</html>
